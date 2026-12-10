@@ -1,0 +1,14 @@
+# Copy to .dev.vars for local `wrangler dev` against Cardano Preprod or Yaci DevKit
+CARDANO_NETWORK=preprod
+
+# One of Demeter, Blockfrost, or local Yaci DevKit indexer:
+DEMETER_API_KEY=
+BLOCKFROST_PROJECT_ID=
+INDEXER_URL=
+YACI_ADMIN_URL=
+
+# Optional collateral/fee sponsor address (bech32) when signers don't pass payerAddress:
+FEE_PAYER_ADDRESS=
+
+# Optional comma-separated 56-hex-char board signer PKHs ("Name:Role:pkh,..."):
+TREASURY_SIGNERS=

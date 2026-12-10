@@ -1,0 +1,17 @@
+name = "paychain-worker"
+main = "src/index.ts"
+compatibility_date = "2025-02-04"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+CARDANO_NETWORK = "preprod"
+TREASURY_NAME = "Cooperativa La Bebida"
+TREASURY_THRESHOLD = "2"
+# Preprod USDM-compatible native token unit (56-char policyId + hex("USDM")); override via .dev.vars or secrets.
+USDM_UNIT = "c48cbb3d5e57ed56e276bc45f99ab39abe94e6cd7ac39fb402da47ad5553444d"
+USDM_DECIMALS = "6"
+
+# Optional Cloudflare KV namespace for persistent state in production:
+# [[kv_namespaces]]
+# binding = "PAYCHAIN_KV"
+# id = "<your-kv-namespace-id>"

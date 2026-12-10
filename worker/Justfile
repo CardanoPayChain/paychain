@@ -1,0 +1,20 @@
+# Backend component (Cloudflare Worker) — PayChain
+# Part of paychain
+
+_install:
+    @if [ ! -d node_modules ] || [ package.json -nt node_modules ]; then npm install --no-fund --no-audit --loglevel=error; fi
+
+build: _install
+    @npm run --silent typecheck
+
+test: _install
+    @npm run --silent test
+
+dev: _install
+    npm run dev
+
+deploy: _install
+    npm run deploy
+
+clean:
+    @rm -rf node_modules dist .wrangler
