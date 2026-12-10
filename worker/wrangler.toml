@@ -12,6 +12,6 @@ USDM_UNIT = "c48cbb3d5e57ed56e276bc45f99ab39abe94e6cd7ac39fb402da47ad5553444d"
 USDM_DECIMALS = "6"
 
 # Optional Cloudflare KV namespace for persistent state in production:
-# [[kv_namespaces]]
-# binding = "PAYCHAIN_KV"
-# id = "<your-kv-namespace-id>"
+[[kv_namespaces]]
+binding = "PAYCHAIN_KV"
+id = "5309cc393992499882a48a3b5fa3136e"
