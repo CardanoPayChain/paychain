@@ -70,13 +70,13 @@ Compiled to Plutus V3 (`on-chain/validators/treasury.ak`).
 
 #### Rules
 Let `U = unique(signers)` (preserving only unique verification key hashes). In
-all handlers (`spend`, `withdraw`, `publish`), validation succeeds **if and only
-if**:
+all handlers (`spend`, `withdraw`, `publish`), validation delegates directly to
+**`ContractsLibrary`'s Smart Wallet M-of-N floor predicate**
+(`contracts_library/smart_wallet/checks.members_signed(signers, threshold, tx.extra_signatories)`),
+which succeeds **if and only if**:
 1. `threshold > 0`
 2. `length(U) >= threshold`
-3. Every counted signer `pkh` in `U` satisfies
-   `contracts_library/authorization.is_authorized(VerificationKey(pkh), tx.extra_signatories, tx.withdrawals)`,
-   and the count of satisfied signers in `U` is `>= threshold`.
+3. At least `threshold` distinct signers in `U` appear in `tx.extra_signatories`.
 
 | Purpose | Meaning |
 |---------|---------|
