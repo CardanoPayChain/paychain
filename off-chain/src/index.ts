@@ -1,9 +1,8 @@
-// Library entry point. Re-exports the framework-agnostic core so the package
-// can be imported from a backend or a frontend:
+// Library entry point. Re-exports the runtime-agnostic core so the package can
+// be imported identically from Cloudflare Workers, browsers, or Node backends:
 //
-//   import { GiftCardContract, getGiftCardValidators } from "paychain-off-chain";
+//   import { PayChainContract, mergePartialWitness } from "paychain-off-chain";
 //
-// Node-only helpers (reading the blueprint from disk, building a wallet from
-// environment variables) live behind the "paychain-off-chain/node"
-// subpath so they never reach a browser bundle.
+// Node-only helpers (reading `.env` files from disk, wiring Yaci / Demeter)
+// live under "paychain-off-chain/node".
 export * from "./contract.js";
