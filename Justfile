@@ -53,3 +53,7 @@ clean:
 # --- Frontend (Vite + React + MeshJS) ---
 frontend:
     cd frontend && npm install && npm run dev
+
+# --- Frontend (Vite + React + MeshJS) ---
+frontend:
+    cd frontend && npm install && npm run dev
