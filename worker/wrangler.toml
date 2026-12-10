@@ -15,3 +15,6 @@ USDM_DECIMALS = "6"
 [[kv_namespaces]]
 binding = "PAYCHAIN_KV"
 id = "5309cc393992499882a48a3b5fa3136e"
+
+[triggers]
+crons = ["*/5 * * * *"]

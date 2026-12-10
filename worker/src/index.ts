@@ -65,6 +65,14 @@ export interface BatchTxCache {
   approvingSigners: string[];
 }
 
+export interface ChainEvent {
+  txHash: string;
+  blockHeight?: number;
+  blockTime?: number;
+  seenAt: string;
+  kind: "treasury_tx";
+}
+
 export interface PersistedState {
   treasuryName: string;
   threshold: number;
@@ -73,6 +81,7 @@ export interface PersistedState {
   employees: Employee[];
   batches: PayrollBatch[];
   txCache: Record<string, BatchTxCache>;
+  events?: ChainEvent[];
 }
 
 export interface Env {
@@ -395,6 +404,11 @@ export default {
           vestingAddress: vesting.scriptAddress,
           vestingScriptHash: vesting.scriptHash,
         });
+      }
+
+      // GET /events — on-chain treasury events synced by the Cron Trigger
+      if (request.method === "GET" && path === "/events") {
+        return jsonResponse(state.events ?? []);
       }
 
       // GET /treasury
@@ -728,6 +742,49 @@ export default {
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       return errorResponse(message, 500);
+    }
+  },
+
+  async scheduled(
+    _controller: ScheduledController,
+    env: Env,
+    _ctx: ExecutionContext,
+  ): Promise<void> {
+    const provider = resolveProvider(env);
+    if (!provider) return;
+
+    const state = await loadState(env);
+    const network = await resolveBuilderNetwork(env, provider);
+    const contract = new PayChainContract({ provider, network });
+    const treasury = contract.getTreasuryScripts({
+      signers: state.signers.map((s) => s.pkh),
+      threshold: state.threshold,
+    });
+
+    try {
+      const txs = await provider.fetchAddressTxs(treasury.scriptAddress);
+      const existing = state.events ?? [];
+      const seen = new Set(existing.map((e) => e.txHash));
+      const added: ChainEvent[] = [];
+
+      for (const tx of txs) {
+        if (!tx.tx_hash || seen.has(tx.tx_hash)) continue;
+        seen.add(tx.tx_hash);
+        added.push({
+          txHash: tx.tx_hash,
+          blockHeight: tx.block_height,
+          blockTime: tx.block_time,
+          seenAt: new Date().toISOString(),
+          kind: "treasury_tx",
+        });
+      }
+
+      if (added.length > 0) {
+        state.events = [...added, ...existing].slice(0, 50);
+        await saveState(env, state);
+      }
+    } catch {
+      // Address may have no transactions indexed yet; skip KV write to stay within free tier.
     }
   },
 };
