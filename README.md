@@ -68,3 +68,22 @@ CARDANO_NETWORK=preprod
 ```
 
 To target a different network, edit `CARDANO_NETWORK` to `preview`, `preprod`, or `mainnet`. Public networks use Demeter's Blockfrost-compatible API (`DEMETER_API_KEY`) or Blockfrost (`BLOCKFROST_PROJECT_ID`).
+
+## Team
+
+- **Jorge Mauricio Oyola** (`MauriDev`) — On-chain Aiken validators, `ContractsLibrary` integration, MeshJS off-chain SDK, Cloudflare Worker
+- **Francisco Tejada** (`Francisco98-p`) — React/Vite frontend, CIP-30 wallet UX, CSV/PDF accounting reconciliation, pitch
+
+## Preprod Deployment
+
+- **Live Frontend**: https://cardano-paychain.pages.dev
+- **Live Worker API**: https://paychain-worker.data-hub.workers.dev
+- **Multisig Treasury (`treasury.ak`, 2-of-3)**:
+  - Address: `addr_test1wqm2qxjhvqndlrqgt0uer5e7zet8d27wp73nfd757hxsrjg0gtvkd`
+  - Sample Executed Payroll Tx: `708114f7641edf791effcb88793844859c6fb836429401fdca0483c4ca05e141`
+- **Linear Bonus Vesting (`linear_vesting.ak` — `ContractsLibrary`)**:
+  - Address: `addr_test1wq3dukum8kmu960hemu584wg5mnxwxf3zsege9nkya4ghvg0mmkaq`
+  - Script Hash: `22de5b9b3db7c2e9f7cef943d5c8a6e667193114328c9676276a8bb1`
+- **Test `USDM` Native Token**:
+  - Policy ID: `c0c6da9a1f5cf142eadc3dddba7d8ef8e40ff10756d77379c863a7d1`
+  - Unit: `c0c6da9a1f5cf142eadc3dddba7d8ef8e40ff10756d77379c863a7d15553444d`
