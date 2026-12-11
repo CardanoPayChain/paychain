@@ -1,4 +1,7 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useWallet } from "@meshsdk/react";
+import { api } from "./api";
+import { config } from "./config";
 import { mockBatches, mockEmployees, mockTreasury } from "./mockData";
 import type { Employee, PayrollBatch, PayrollLine, Treasury } from "./types";
 
@@ -6,10 +9,12 @@ interface Store {
   treasury: Treasury;
   employees: Employee[];
   batches: PayrollBatch[];
-  addEmployee: (e: Omit<Employee, "id">) => void;
-  createBatch: (period: string, lines: PayrollLine[]) => PayrollBatch;
-  approve: (batchId: string, signerPkh: string) => void;
-  execute: (batchId: string) => void;
+  loading: boolean;
+  error: string | null;
+  addEmployee: (e: Omit<Employee, "id">) => Promise<void> | void;
+  createBatch: (period: string, lines: PayrollLine[]) => Promise<PayrollBatch> | PayrollBatch;
+  approve: (batchId: string, signerPkh: string) => Promise<void> | void;
+  execute: (batchId: string) => Promise<void> | void;
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -19,61 +24,129 @@ const fakeHash = () =>
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
 
-// Mock-mode store. For "live" mode, swap each action for the matching call in api.ts.
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [treasury, setTreasury] = useState(mockTreasury);
-  const [employees, setEmployees] = useState(mockEmployees);
-  const [batches, setBatches] = useState(mockBatches);
+  const { wallet, connected } = useWallet();
+  const isLive = config.dataMode === "live";
 
-  const addEmployee: Store["addEmployee"] = (e) =>
-    setEmployees((prev) => [...prev, { ...e, id: `e${Date.now()}` }]);
+  const [treasury, setTreasury] = useState<Treasury>(mockTreasury);
+  const [employees, setEmployees] = useState<Employee[]>(isLive ? [] : mockEmployees);
+  const [batches, setBatches] = useState<PayrollBatch[]>(isLive ? [] : mockBatches);
+  const [loading, setLoading] = useState<boolean>(isLive);
+  const [error, setError] = useState<string | null>(null);
 
-  const createBatch: Store["createBatch"] = (period, lines) => {
-    const batch: PayrollBatch = {
-      id: `b-${period}-${Date.now()}`,
-      period,
-      createdAt: new Date().toISOString(),
-      status: "pending",
-      lines,
-      approvals: [],
+  useEffect(() => {
+    if (!isLive) return;
+    let cancelled = false;
+    setLoading(true);
+    Promise.all([api.getTreasury(), api.getEmployees(), api.getBatches()])
+      .then(([t, e, b]) => {
+        if (cancelled) return;
+        setTreasury(t);
+        setEmployees(e);
+        setBatches(b);
+        setError(null);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : String(err));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
     };
-    setBatches((prev) => [batch, ...prev]);
-    return batch;
+  }, [isLive]);
+
+  const addEmployee: Store["addEmployee"] = async (e) => {
+    if (!isLive) {
+      setEmployees((prev) => [...prev, { ...e, id: `e${Date.now()}` }]);
+      return;
+    }
+    const saved = await api.saveEmployee({ ...e, id: `e${Date.now()}` });
+    setEmployees((prev) => [...prev, saved]);
   };
 
-  const approve: Store["approve"] = (batchId, pkh) =>
-    setBatches((prev) =>
-      prev.map((b) => {
-        if (b.id !== batchId || b.approvals.includes(pkh)) return b;
-        const approvals = [...b.approvals, pkh];
-        return {
-          ...b,
-          approvals,
-          status: approvals.length >= treasury.threshold ? "approved" : "pending",
-        };
-      }),
-    );
+  const createBatch: Store["createBatch"] = async (period, lines) => {
+    if (!isLive) {
+      const batch: PayrollBatch = {
+        id: `b-${period}-${Date.now()}`,
+        period,
+        createdAt: new Date().toISOString(),
+        status: "pending",
+        lines,
+        approvals: [],
+      };
+      setBatches((prev) => [batch, ...prev]);
+      return batch;
+    }
+    const created = await api.createBatch({
+      period,
+      createdAt: new Date().toISOString(),
+      lines,
+    });
+    setBatches((prev) => [created, ...prev]);
+    return created;
+  };
 
-  const execute: Store["execute"] = (batchId) => {
-    const batch = batches.find((b) => b.id === batchId);
-    if (!batch || batch.status !== "approved") return;
-    const totals = { ADA: 0, USDM: 0 };
-    batch.lines.forEach((l) => (totals[l.asset] += l.amount));
-    setTreasury((t) => ({
-      ...t,
-      balances: { ADA: t.balances.ADA - totals.ADA, USDM: t.balances.USDM - totals.USDM },
-    }));
+  const approve: Store["approve"] = async (batchId, pkh) => {
+    if (!isLive) {
+      setBatches((prev) =>
+        prev.map((b) => {
+          if (b.id !== batchId || b.approvals.includes(pkh)) return b;
+          const approvals = [...b.approvals, pkh];
+          return {
+            ...b,
+            approvals,
+            status: approvals.length >= treasury.threshold ? "approved" : "pending",
+          };
+        }),
+      );
+      return;
+    }
+    if (!connected || !wallet) {
+      throw new Error("Connect your Cardano Preprod wallet before signing.");
+    }
+    const { unsignedTx } = await api.buildPayoutTx(batchId);
+    const signedTx = await wallet.signTx(unsignedTx, true);
+    const updated = await api.addWitness(batchId, signedTx, pkh);
+    setBatches((prev) => prev.map((b) => (b.id === batchId ? updated : b)));
+  };
+
+  const execute: Store["execute"] = async (batchId) => {
+    if (!isLive) {
+      const batch = batches.find((b) => b.id === batchId);
+      if (!batch || batch.status !== "approved") return;
+      const totals = { ADA: 0, USDM: 0 };
+      batch.lines.forEach((l) => (totals[l.asset] += l.amount));
+      setTreasury((t) => ({
+        ...t,
+        balances: { ADA: t.balances.ADA - totals.ADA, USDM: t.balances.USDM - totals.USDM },
+      }));
+      setBatches((prev) =>
+        prev.map((b) =>
+          b.id === batchId
+            ? { ...b, status: "executed", txHash: fakeHash(), executedAt: new Date().toISOString() }
+            : b,
+        ),
+      );
+      return;
+    }
+    const { txHash } = await api.submit(batchId);
     setBatches((prev) =>
       prev.map((b) =>
         b.id === batchId
-          ? { ...b, status: "executed", txHash: fakeHash(), executedAt: new Date().toISOString() }
+          ? { ...b, status: "executed", txHash, executedAt: new Date().toISOString() }
           : b,
       ),
     );
+    const refreshed = await api.getTreasury();
+    setTreasury(refreshed);
   };
 
   return (
-    <Ctx.Provider value={{ treasury, employees, batches, addEmployee, createBatch, approve, execute }}>
+    <Ctx.Provider
+      value={{ treasury, employees, batches, loading, error, addEmployee, createBatch, approve, execute }}
+    >
       {children}
     </Ctx.Provider>
   );
