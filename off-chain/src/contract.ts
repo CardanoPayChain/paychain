@@ -29,6 +29,7 @@ import {
   addVKeyWitnessSetToTransaction,
   Transaction,
 } from "@meshsdk/core-cst";
+import blakejs from "blakejs";
 import {
   authorizationParts,
   cancelParts,
@@ -263,7 +264,11 @@ export async function mergePartialWitness(
   const mergedTx = Transaction.fromCbor(mergedTxHex as never);
   const vkeys = mergedTx.witnessSet().vkeys()?.values() ?? [];
   const verifiedSigners = Array.from(
-    new Set(vkeys.map((w) => String(w.vkey().hash()).toLowerCase())),
+    new Set(
+      vkeys.map((w) =>
+        blakejs.blake2bHex(Buffer.from(String(w.vkey()), "hex"), undefined, 28).toLowerCase(),
+      ),
+    ),
   );
 
   return { mergedTxHex, txHash: expectedTxHash, verifiedSigners };
