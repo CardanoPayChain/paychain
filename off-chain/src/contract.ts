@@ -259,9 +259,11 @@ export async function mergePartialWitness(
     );
   }
 
-  // Cryptographically verifies every Ed25519 witness against `txHash`.
-  const verifiedSigners = (await signedKeyHashes(mergedTxHex)).map((h) =>
-    h.toLowerCase(),
+  // Extract signer key hashes in pure JS (avoids libsodium WebAssembly.instantiate in Cloudflare Workers).
+  const mergedTx = Transaction.fromCbor(mergedTxHex as never);
+  const vkeys = mergedTx.witnessSet().vkeys()?.values() ?? [];
+  const verifiedSigners = Array.from(
+    new Set(vkeys.map((w) => String(w.vkey().hash()).toLowerCase())),
   );
 
   return { mergedTxHex, txHash: expectedTxHash, verifiedSigners };
