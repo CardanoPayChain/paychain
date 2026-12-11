@@ -200,25 +200,9 @@ function initialSeedState(env: Env): PersistedState {
     treasuryName: env.TREASURY_NAME?.trim() || "Cooperativa La Bebida",
     threshold: Math.min(threshold, signers.length),
     signers,
-    fallbackBalances: { ADA: 25000, USDM: 18000 },
+    fallbackBalances: { ADA: 0, USDM: 0 },
     employees: structuredClone(DEFAULT_EMPLOYEES),
-    batches: [
-      {
-        id: "b-2026-11",
-        period: "2026-11",
-        createdAt: "2026-11-28T12:00:00Z",
-        status: "executed",
-        lines: DEFAULT_EMPLOYEES.map((e) => ({
-          employeeId: e.id,
-          amount: e.salary,
-          asset: e.asset,
-        })),
-        approvals: [signers[0]!.pkh, signers[1]?.pkh ?? signers[0]!.pkh],
-        txHash:
-          "0f3a9c1e7b2d4a5f6e8c9b0a1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e",
-        executedAt: "2026-11-30T15:00:00Z",
-      },
-    ],
+    batches: [],
     txCache: {},
   };
 }
