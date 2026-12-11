@@ -1,5 +1,6 @@
+import { useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
-import { CardanoWallet } from "@meshsdk/react";
+import { CardanoWallet, useWallet } from "@meshsdk/react";
 import { config } from "../lib/config";
 
 const links = [
@@ -11,6 +12,21 @@ const links = [
 ];
 
 export default function Layout() {
+  const { connected, name, connect, disconnect } = useWallet();
+  const [detected, setDetected] = useState<string[]>([]);
+
+  useEffect(() => {
+    const scan = () => {
+      const cardano = (window as unknown as { cardano?: Record<string, { enable?: unknown }> }).cardano;
+      if (!cardano) return;
+      const keys = Object.keys(cardano).filter((k) => typeof cardano[k]?.enable === "function");
+      setDetected(keys);
+    };
+    scan();
+    const t = setTimeout(scan, 1000);
+    return () => clearTimeout(t);
+  }, []);
+
   return (
     <div className="min-h-screen">
       <header className="border-b border-line">
@@ -23,7 +39,25 @@ export default function Layout() {
               {config.dataMode === "mock" && " · demo data"}
             </span>
           </div>
-          <CardanoWallet isDark />
+          <div className="flex items-center gap-2">
+            {!connected &&
+              detected.map((w) => (
+                <button
+                  key={w}
+                  type="button"
+                  className="btn-ghost text-xs capitalize"
+                  onClick={() => connect(w)}
+                >
+                  Connect {w}
+                </button>
+              ))}
+            {connected && (
+              <button type="button" className="btn-ghost text-xs" onClick={() => disconnect()}>
+                Connected: {name} (disconnect)
+              </button>
+            )}
+            <CardanoWallet isDark />
+          </div>
         </div>
         <nav className="mx-auto flex max-w-6xl gap-1 px-6">
           {links.map((l) => (
