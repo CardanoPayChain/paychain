@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { batchTotals, useStore } from "../lib/store";
-import { fmt, shortAddr } from "../lib/config";
+import { config, fmt, shortAddr } from "../lib/config";
 import StatusBadge from "../components/StatusBadge";
 
 export default function Dashboard() {
@@ -12,7 +12,15 @@ export default function Dashboard() {
       <div>
         <h1 className="text-2xl font-semibold">{treasury.name}</h1>
         <p className="text-sm text-slate-400">
-          Multisig treasury · {treasury.threshold} of {treasury.signers.length} signatures · {shortAddr(treasury.scriptAddress)}
+          Multisig treasury · {treasury.threshold} of {treasury.signers.length} signatures ·{" "}
+          <a
+            href={`https://preprod.cardanoscan.io/address/${treasury.scriptAddress}`}
+            target="_blank"
+            rel="noreferrer"
+            className="underline hover:text-white"
+          >
+            {shortAddr(treasury.scriptAddress)}
+          </a>
         </p>
       </div>
 
@@ -51,7 +59,19 @@ export default function Dashboard() {
                     <td className="td">{b.period}</td>
                     <td className="td">{[t.USDM && fmt(t.USDM, "USDM"), t.ADA && fmt(t.ADA, "ADA")].filter(Boolean).join(" + ")}</td>
                     <td className="td">{b.approvals.length}/{treasury.threshold}</td>
-                    <td className="td"><StatusBadge status={b.status} /></td>
+                    <td className="td">
+                      <StatusBadge status={b.status} />
+                      {b.txHash && (
+                        <a
+                          href={`${config.explorerUrl}${b.txHash}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="ml-2 text-xs text-brand underline"
+                        >
+                          Tx ↗
+                        </a>
+                      )}
+                    </td>
                   </tr>
                 );
               })}
