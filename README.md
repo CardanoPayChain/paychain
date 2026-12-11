@@ -59,6 +59,11 @@ just worker
 just test-integration
 ```
 
+### Test Coverage
+- **On-chain (`just test-on-chain`, 8/8 passing)**: Verifies `treasury.ak` and `linear_vesting.ak` — 2-of-3 and 3-of-3 approvals, 1-of-3 rejection, outsider + valid signer rejection, duplicate signer deduplication, zero/impossible threshold rejection, employee linear vesting claim, and `withdraw-0` multisig vesting cancellation.
+- **Off-chain (`just test-off-chain`, 6/6 unit tests passing)**: Verifies `PayChainContract` blueprint resolution, deterministic `treasury` and `linear_vesting` script addresses, and pure-JS Ed25519 partial-witness merging/verification.
+- **Worker API (`just test-worker`, 2/2 passing)**: Verifies CORS preflight, `GET /treasury` Plutus V3 script addresses, and the full non-custodial flow (`/employees` -> `/batches` -> `/payout-tx` -> 2x `/witness` -> `/submit`).
+
 ## Network
 
 The active network is controlled by `CARDANO_NETWORK` in [`.env`](.env) — configured for **preprod**:
