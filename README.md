@@ -77,7 +77,7 @@ To target a different network, edit `CARDANO_NETWORK` to `preview`, `preprod`, o
 ## Preprod Deployment
 
 - **Live Frontend**: https://cardano-paychain.pages.dev
-- **Live Worker API**: https://paychain-worker.data-hub.workers.dev
+- **Live Worker API**: https://paychain-worker.cardano-paychain.workers.dev
 - **Multisig Treasury (`treasury.ak`, 2-of-3)**:
   - Address: `addr_test1wqm2qxjhvqndlrqgt0uer5e7zet8d27wp73nfd757hxsrjg0gtvkd`
   - Sample Executed Payroll Tx: `708114f7641edf791effcb88793844859c6fb836429401fdca0483c4ca05e141`
