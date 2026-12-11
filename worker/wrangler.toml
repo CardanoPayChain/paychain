@@ -10,6 +10,7 @@ TREASURY_THRESHOLD = "2"
 # Preprod USDM-compatible native token unit (56-char policyId + hex("USDM")); override via .dev.vars or secrets.
 USDM_UNIT = "c0c6da9a1f5cf142eadc3dddba7d8ef8e40ff10756d77379c863a7d15553444d"
 USDM_DECIMALS = "6"
+FEE_PAYER_ADDRESS = "addr_test1qqerd3vnd4evql3vevqv8t70w8ymjeamx7t93q7ym8qcjdjh3hp4nmfzfxke8tjd4usv7uzda9yw0sph4k0mm45n2ersnv9pmy"
 
 # Optional Cloudflare KV namespace for persistent state in production:
 [[kv_namespaces]]
