@@ -60,17 +60,19 @@ export default function Dashboard() {
                     <td className="td">{[t.USDM && fmt(t.USDM, "USDM"), t.ADA && fmt(t.ADA, "ADA")].filter(Boolean).join(" + ")}</td>
                     <td className="td">{b.approvals.length}/{treasury.threshold}</td>
                     <td className="td">
-                      <StatusBadge status={b.status} />
-                      {b.txHash && (
-                        <a
-                          href={`${config.explorerUrl}${b.txHash}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="ml-2 text-xs text-brand underline"
-                        >
-                          Tx ↗
-                        </a>
-                      )}
+                      <div className="flex items-center gap-2">
+                        <StatusBadge status={b.status} />
+                        {b.txHash && (
+                          <a
+                            href={`${config.explorerUrl}${b.txHash}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 rounded-md border border-brand/40 bg-brand/10 px-2 py-0.5 text-xs font-medium text-brand hover:bg-brand/20"
+                          >
+                            View tx ↗
+                          </a>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 );
