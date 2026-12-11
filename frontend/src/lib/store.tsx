@@ -37,23 +37,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!isLive) return;
     let cancelled = false;
-    setLoading(true);
-    Promise.all([api.getTreasury(), api.getEmployees(), api.getBatches()])
-      .then(([t, e, b]) => {
-        if (cancelled) return;
-        setTreasury(t);
-        setEmployees(e);
-        setBatches(b);
-        setError(null);
-      })
-      .catch((err) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : String(err));
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
+    const refresh = (initial = false) => {
+      if (initial) setLoading(true);
+      Promise.all([api.getTreasury(), api.getEmployees(), api.getBatches()])
+        .then(([t, e, b]) => {
+          if (cancelled) return;
+          setTreasury(t);
+          setEmployees(e);
+          setBatches(b);
+          setError(null);
+        })
+        .catch((err) => {
+          if (!cancelled) setError(err instanceof Error ? err.message : String(err));
+        })
+        .finally(() => {
+          if (!cancelled && initial) setLoading(false);
+        });
+    };
+    refresh(true);
+    const id = setInterval(() => refresh(false), 15_000);
     return () => {
       cancelled = true;
+      clearInterval(id);
     };
   }, [isLive]);
 
