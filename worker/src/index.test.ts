@@ -315,7 +315,21 @@ describe("PayChain Cloudflare Worker API (frontend/src/lib/api.ts contract)", ()
 
     // 8. Cron scheduled() syncs on-chain treasury txs into KV and serves them on GET /events
     mockProvider.fetchAddressTxs = async () => [
-      { tx_hash: "cd".repeat(32), tx_index: 0, block_height: 100, block_time: 1700000000 },
+      {
+        hash: "cd".repeat(32),
+        index: 0,
+        block: "ef".repeat(32),
+        blockHeight: 100,
+        blockTime: 1700000000,
+        slot: "1000",
+        fees: "200000",
+        deposit: "0",
+        size: 300,
+        invalidBefore: "",
+        invalidAfter: "",
+        inputs: [],
+        outputs: [],
+      },
     ];
     await worker.scheduled({} as ScheduledController, env, {} as ExecutionContext);
     const { status: evStatus, body: events } = await callWorker<{ txHash: string }[]>(

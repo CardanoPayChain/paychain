@@ -137,7 +137,7 @@ const DEFAULT_EMPLOYEES: Employee[] = [
     id: "e1",
     name: "Martín Pérez",
     role: "Developer",
-    address: "addr_test1vpf3950pp745vge6de384cc5tr3ca5cd86e6gpj72585v5s27k97x",
+    address: "addr_test1qpyuezge9rdzymcsz6w9dhvmgnc9mqejcf5jhafhcp2zuq6rd890mceg0jdjlc5zvka6d8sg8h6088j7479xxgsfzxaqy9q0kd",
     salary: 1200,
     asset: "USDM",
   },
@@ -145,7 +145,7 @@ const DEFAULT_EMPLOYEES: Employee[] = [
     id: "e2",
     name: "Sofía Díaz",
     role: "Designer",
-    address: "addr_test1vz3v84897crpw9s8y545khr2t3k0pggp59tx5e9s8g4t95qvwx8d2",
+    address: "addr_test1qpz8a0f3emvs248g3t3yavm7y3a29d0kaax8pz3jsw26jr2escuagc7n5hc2u0lnxeshynul3zjkgkujw9ljgrmp69dqmen3k9",
     salary: 1000,
     asset: "USDM",
   },
@@ -153,7 +153,7 @@ const DEFAULT_EMPLOYEES: Employee[] = [
     id: "e3",
     name: "Juan Torres",
     role: "Operations",
-    address: "addr_test1vqe5v60x7sr0w2a9u434jhg5r2j98ff048rc4w8d7f3r84sp8w3h7",
+    address: "addr_test1qzehhsnke44ucp737vmqfam72artp6m79u9vt0queymx95jnsdweq69r2mn868rpy3qn6267fm0f334n7ulyehh8xslske7q9y",
     salary: 2500,
     asset: "ADA",
   },
@@ -161,7 +161,7 @@ const DEFAULT_EMPLOYEES: Employee[] = [
     id: "e4",
     name: "Valentina Ríos",
     role: "Sales",
-    address: "addr_test1vrr4c79c8dtqx3s0i623klf6t4l07dd937tv3e7f6d2t73qnjz4k9",
+    address: "addr_test1qqs0h55haxr42zj9uqw07e09taqmfausfzlgh0f83cqr5y6u2pzflyc56av97p4r2jqddq3z8wehjfskt9lg7pzclu5sh2nqfw",
     salary: 900,
     asset: "USDM",
   },
@@ -486,6 +486,14 @@ export default {
         if (!body.period?.trim() || !Array.isArray(body.lines) || body.lines.length === 0) {
           return errorResponse("Batch `period` and a non-empty `lines` array are required.");
         }
+        for (const line of body.lines) {
+          if (!Number.isFinite(line.amount) || line.amount < 0) {
+            return errorResponse("Every payroll line `amount` must be non-negative.");
+          }
+          if (line.bonus && (!Number.isFinite(line.bonus.amount) || line.bonus.amount <= 0)) {
+            return errorResponse("Vested bonus `amount` must be positive.");
+          }
+        }
 
         const batch: PayrollBatch = {
           id: `b-${body.period.trim()}-${Date.now()}`,
@@ -752,12 +760,12 @@ export default {
       const added: ChainEvent[] = [];
 
       for (const tx of txs) {
-        if (!tx.tx_hash || seen.has(tx.tx_hash)) continue;
-        seen.add(tx.tx_hash);
+        if (!tx.hash || seen.has(tx.hash)) continue;
+        seen.add(tx.hash);
         added.push({
-          txHash: tx.tx_hash,
-          blockHeight: tx.block_height,
-          blockTime: tx.block_time,
+          txHash: tx.hash,
+          blockHeight: tx.blockHeight,
+          blockTime: tx.blockTime,
           seenAt: new Date().toISOString(),
           kind: "treasury_tx",
         });
