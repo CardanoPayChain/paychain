@@ -8,7 +8,7 @@ CARDANO_NETWORK = "preprod"
 TREASURY_NAME = "Cooperativa La Bebida"
 TREASURY_THRESHOLD = "2"
 # Preprod USDM-compatible native token unit (56-char policyId + hex("USDM")); override via .dev.vars or secrets.
-USDM_UNIT = "c48cbb3d5e57ed56e276bc45f99ab39abe94e6cd7ac39fb402da47ad5553444d"
+USDM_UNIT = "c0c6da9a1f5cf142eadc3dddba7d8ef8e40ff10756d77379c863a7d15553444d"
 USDM_DECIMALS = "6"
 
 # Optional Cloudflare KV namespace for persistent state in production:
