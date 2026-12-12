@@ -38,6 +38,7 @@ just frontend   # Start Vite web app on http://localhost:5173
 | Hackathon Requirement | Where in Repo |
 | :--- | :--- |
 | Protocol specification | [`spec/paychain.md`](spec/paychain.md) |
+| Pitch deck PDF | [`pitch/PayChain-pitch.pdf`](pitch/PayChain-pitch.pdf) |
 | Custom Plutus V3 validator + `ContractsLibrary` | [`on-chain/validators/treasury.ak`](on-chain/validators/treasury.ak), [`on-chain/validators/linear_vesting.ak`](on-chain/validators/linear_vesting.ak), [`on-chain/lib/paychain/multisig.ak`](on-chain/lib/paychain/multisig.ak) |
 | On-chain Aiken unit tests (`8/8`) | [`on-chain/validators/treasury.test.ak`](on-chain/validators/treasury.test.ak) |
 | Off-chain MeshJS SDK & pure-JS Ed25519 witness merge | [`off-chain/src/contract.ts`](off-chain/src/contract.ts), [`off-chain/src/contract.test.ts`](off-chain/src/contract.test.ts) |

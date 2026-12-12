@@ -41,11 +41,15 @@ export const api = {
     http<PayrollBatch>("/batches", { method: "POST", body: JSON.stringify(b) }),
 
   /** Returns the unsigned tx (CBOR hex) that pays the batch from the treasury script. */
-  buildPayoutTx: (batchId: string, opts?: { payerAddress?: string }) =>
+  buildPayoutTx: (batchId: string, opts?: { payerAddress?: string; signerPkh?: string }) =>
     http<{ unsignedTx: string }>(`/batches/${batchId}/payout-tx`, {
       method: "POST",
       body: opts ? JSON.stringify(opts) : undefined,
     }),
+
+  /** Clears collected partial signatures on an unexecuted batch so a new signer pair can sign. */
+  resetApprovals: (batchId: string) =>
+    http<PayrollBatch>(`/batches/${batchId}/reset`, { method: "POST" }),
 
   /** Stores one signer's partial witness until the threshold is reached. */
   addWitness: (batchId: string, signedTx: string, pkh: string) =>

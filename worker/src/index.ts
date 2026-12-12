@@ -110,7 +110,7 @@ const CORS_HEADERS: Record<string, string> = {
 const STATE_KEY = "paychain:state:v1";
 const LOVELACE_PER_ADA = 1_000_000;
 const DEFAULT_USDM_UNIT =
-  "c48cbb3d5e57ed56e276bc45f99ab39abe94e6cd7ac39fb402da47ad5553444d";
+  "c0c6da9a1f5cf142eadc3dddba7d8ef8e40ff10756d77379c863a7d15553444d";
 
 // Valid 28-byte (56-hex-char) default preprod payment key hashes & bech32 addresses
 const DEFAULT_SIGNERS: Signer[] = [
@@ -518,16 +518,26 @@ export default {
           return errorResponse(`Batch ${batchId} has already been executed.`, 409);
         }
 
-        let reqOpts: { signers?: string[]; payerAddress?: string; rebuild?: boolean } = {};
+        let reqOpts: {
+          signers?: string[];
+          signerPkh?: string;
+          payerAddress?: string;
+          rebuild?: boolean;
+        } = {};
         const rawText = await request.text();
         if (rawText.trim()) {
           reqOpts = JSON.parse(rawText) as typeof reqOpts;
         }
 
-        // Return the frozen unsignedTx when already built so all co-signers sign
-        // the exact same CBOR transaction body.
+        // Freeze unsignedTx once at least one valid signature exists. When 0
+        // approvals exist, preserve idempotency for bare retries while allowing
+        // explicit caller `payerAddress`/`signerPkh` overrides so a failed
+        // unauthorized attempt never poisons the batch cache.
         const existingCache = state.txCache[batchId];
-        if (existingCache && !reqOpts.rebuild && !reqOpts.signers) {
+        const hasCallerOverrides = Boolean(
+          reqOpts.rebuild || reqOpts.signers || reqOpts.payerAddress || reqOpts.signerPkh,
+        );
+        if (existingCache && (batch.approvals.length > 0 ? !reqOpts.rebuild && !reqOpts.signers : !hasCallerOverrides)) {
           return jsonResponse({ unsignedTx: existingCache.unsignedTx });
         }
 
@@ -549,10 +559,18 @@ export default {
         }
 
         const treasurySigners = state.signers.map((s) => s.pkh);
+        const requestedPkh = reqOpts.signerPkh?.trim().toLowerCase();
         const selectedApprovers = reqOpts.signers
           ? dedupSigners(reqOpts.signers)
           : (() => {
               const merged = [...batch.approvals];
+              if (
+                requestedPkh &&
+                treasurySigners.includes(requestedPkh) &&
+                !merged.includes(requestedPkh)
+              ) {
+                merged.push(requestedPkh);
+              }
               for (const s of treasurySigners) {
                 if (merged.length >= state.threshold) break;
                 if (!merged.includes(s)) merged.push(s);
@@ -656,6 +674,16 @@ export default {
           );
         }
 
+        if (!cached.approvingSigners.includes(pkh)) {
+          const expectedNames = cached.approvingSigners
+            .map((pk) => state.signers.find((s) => s.pkh === pk)?.name ?? pk.slice(0, 8))
+            .join(" & ");
+          return errorResponse(
+            `This pending transaction requires signatures from ${expectedNames}. Reset signatures to select a different signer pair.`,
+            409,
+          );
+        }
+
         const { mergedTxHex, verifiedSigners } = await mergePartialWitness(
           cached.assembledTx,
           signedTx,
@@ -676,6 +704,22 @@ export default {
           batch.status = "approved";
         }
 
+        await saveState(env, state);
+        return jsonResponse(batch);
+      }
+
+      // POST /batches/:batchId/reset
+      const resetMatch = /^\/batches\/([^/]+)\/reset$/.exec(path);
+      if (request.method === "POST" && resetMatch) {
+        const batchId = decodeURIComponent(resetMatch[1]!);
+        const batch = state.batches.find((b) => b.id === batchId);
+        if (!batch) return errorResponse(`Batch ${batchId} not found.`, 404);
+        if (batch.status === "executed") {
+          return errorResponse(`Batch ${batchId} has already been executed.`, 409);
+        }
+        batch.approvals = [];
+        batch.status = "pending";
+        delete state.txCache[batchId];
         await saveState(env, state);
         return jsonResponse(batch);
       }

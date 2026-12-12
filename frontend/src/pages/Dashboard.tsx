@@ -13,15 +13,19 @@ export default function Dashboard() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{treasury.name}</h1>
           <p className="mt-1 text-sm text-slate-400">
-            Plutus V3 {treasury.threshold}-of-{treasury.signers.length} Multisig Treasury ·{" "}
-            <a
-              href={`https://preprod.cardanoscan.io/address/${treasury.scriptAddress}`}
-              target="_blank"
-              rel="noreferrer"
-              className="font-mono text-xs text-brand hover:underline"
-            >
-              {shortAddr(treasury.scriptAddress, 14)} ↗
-            </a>
+            Plutus V3 {treasury.threshold}-of-{treasury.signers.length || 3} Multisig Treasury ·{" "}
+            {treasury.scriptAddress ? (
+              <a
+                href={`https://preprod.cardanoscan.io/address/${treasury.scriptAddress}`}
+                target="_blank"
+                rel="noreferrer"
+                className="font-mono text-xs text-brand hover:underline"
+              >
+                {shortAddr(treasury.scriptAddress, 14)} ↗
+              </a>
+            ) : (
+              <span className="font-mono text-xs text-slate-500">Syncing Preprod address…</span>
+            )}
           </p>
         </div>
         <div className="flex gap-2">

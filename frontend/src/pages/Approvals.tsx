@@ -11,7 +11,7 @@ import StatusBadge from "../components/StatusBadge";
  * and the Worker submits once the threshold is met.
  */
 export default function Approvals() {
-  const { batches, treasury, employees, approve, execute } = useStore();
+  const { batches, treasury, employees, approve, resetApprovals, execute } = useStore();
   const { connected, name: walletName } = useWallet();
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -153,6 +153,26 @@ export default function Approvals() {
                     </button>
                   );
                 })}
+                {b.approvals.length > 0 && (
+                  <button
+                    type="button"
+                    className="btn-ghost border-slate-700 text-xs text-slate-400 hover:text-white"
+                    disabled={busyKey !== null}
+                    onClick={async () => {
+                      setActionError(null);
+                      setBusyKey(`${b.id}:reset`);
+                      try {
+                        await resetApprovals(b.id);
+                      } catch (err) {
+                        setActionError(err instanceof Error ? err.message : String(err));
+                      } finally {
+                        setBusyKey(null);
+                      }
+                    }}
+                  >
+                    Reset signatures
+                  </button>
+                )}
                 <button
                   className="btn-primary ml-auto"
                   disabled={b.status !== "approved" || busyKey !== null}

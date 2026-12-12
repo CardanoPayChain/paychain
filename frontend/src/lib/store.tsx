@@ -14,8 +14,17 @@ interface Store {
   addEmployee: (e: Omit<Employee, "id">) => Promise<void> | void;
   createBatch: (period: string, lines: PayrollLine[]) => Promise<PayrollBatch> | PayrollBatch;
   approve: (batchId: string, signerPkh: string) => Promise<void> | void;
+  resetApprovals: (batchId: string) => Promise<void> | void;
   execute: (batchId: string) => Promise<string | undefined> | void;
 }
+
+const emptyTreasury: Treasury = {
+  name: "PayChain Treasury",
+  scriptAddress: "",
+  threshold: 2,
+  signers: [],
+  balances: { ADA: 0, USDM: 0 },
+};
 
 const Ctx = createContext<Store | null>(null);
 
@@ -28,7 +37,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const { wallet, connected } = useWallet();
   const isLive = config.dataMode === "live";
 
-  const [treasury, setTreasury] = useState<Treasury>(mockTreasury);
+  const [treasury, setTreasury] = useState<Treasury>(isLive ? emptyTreasury : mockTreasury);
   const [employees, setEmployees] = useState<Employee[]>(isLive ? [] : mockEmployees);
   const [batches, setBatches] = useState<PayrollBatch[]>(isLive ? [] : mockBatches);
   const [loading, setLoading] = useState<boolean>(isLive);
@@ -112,9 +121,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       throw new Error("Connect your Cardano Preprod wallet before signing.");
     }
     const payerAddress = await wallet.getChangeAddress();
-    const { unsignedTx } = await api.buildPayoutTx(batchId, { payerAddress });
+    const { unsignedTx } = await api.buildPayoutTx(batchId, { payerAddress, signerPkh: pkh });
     const signedTx = await wallet.signTx(unsignedTx, true);
     const updated = await api.addWitness(batchId, signedTx, pkh);
+    setBatches((prev) => prev.map((b) => (b.id === batchId ? updated : b)));
+  };
+
+  const resetApprovals: Store["resetApprovals"] = async (batchId) => {
+    if (!isLive) {
+      setBatches((prev) =>
+        prev.map((b) => (b.id === batchId ? { ...b, approvals: [], status: "pending" } : b)),
+      );
+      return;
+    }
+    const updated = await api.resetApprovals(batchId);
     setBatches((prev) => prev.map((b) => (b.id === batchId ? updated : b)));
   };
 
@@ -153,7 +173,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   return (
     <Ctx.Provider
-      value={{ treasury, employees, batches, loading, error, addEmployee, createBatch, approve, execute }}
+      value={{
+        treasury,
+        employees,
+        batches,
+        loading,
+        error,
+        addEmployee,
+        createBatch,
+        approve,
+        resetApprovals,
+        execute,
+      }}
     >
       {children}
     </Ctx.Provider>
