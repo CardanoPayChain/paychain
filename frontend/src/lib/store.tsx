@@ -111,7 +111,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!connected || !wallet) {
       throw new Error("Connect your Cardano Preprod wallet before signing.");
     }
-    const { unsignedTx } = await api.buildPayoutTx(batchId);
+    const payerAddress = await wallet.getChangeAddress();
+    const { unsignedTx } = await api.buildPayoutTx(batchId, { payerAddress });
     const signedTx = await wallet.signTx(unsignedTx, true);
     const updated = await api.addWitness(batchId, signedTx, pkh);
     setBatches((prev) => prev.map((b) => (b.id === batchId ? updated : b)));
