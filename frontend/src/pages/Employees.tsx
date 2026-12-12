@@ -6,12 +6,33 @@ import type { Asset } from "../lib/types";
 export default function Employees() {
   const { employees, addEmployee } = useStore();
   const [form, setForm] = useState({ name: "", role: "", address: "", salary: "", asset: "USDM" as Asset });
+  const [formError, setFormError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!form.name || !form.address.startsWith("addr") || Number(form.salary) <= 0) return;
-    addEmployee({ ...form, salary: Number(form.salary) });
-    setForm({ name: "", role: "", address: "", salary: "", asset: "USDM" });
+    setFormError(null);
+    if (!form.name.trim()) {
+      setFormError("Please enter the employee's full name.");
+      return;
+    }
+    if (!form.address.trim().startsWith("addr")) {
+      setFormError("Please enter a valid Cardano address starting with addr_test1 or addr1.");
+      return;
+    }
+    if (!(Number(form.salary) > 0)) {
+      setFormError("Monthly salary must be greater than 0.");
+      return;
+    }
+    setSaving(true);
+    try {
+      await addEmployee({ ...form, name: form.name.trim(), address: form.address.trim(), salary: Number(form.salary) });
+      setForm({ name: "", role: "", address: "", salary: "", asset: "USDM" });
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -47,7 +68,12 @@ export default function Employees() {
             <option>ADA</option>
           </select>
         </div>
-        <button className="btn-primary w-full justify-center">Add</button>
+        {formError && (
+          <p className="rounded border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-200">{formError}</p>
+        )}
+        <button className="btn-primary w-full justify-center" disabled={saving}>
+          {saving ? "Adding…" : "Add"}
+        </button>
       </form>
     </div>
   );

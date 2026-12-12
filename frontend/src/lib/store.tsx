@@ -14,7 +14,7 @@ interface Store {
   addEmployee: (e: Omit<Employee, "id">) => Promise<void> | void;
   createBatch: (period: string, lines: PayrollLine[]) => Promise<PayrollBatch> | PayrollBatch;
   approve: (batchId: string, signerPkh: string) => Promise<void> | void;
-  execute: (batchId: string) => Promise<void> | void;
+  execute: (batchId: string) => Promise<string | undefined> | void;
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -127,14 +127,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         ...t,
         balances: { ADA: t.balances.ADA - totals.ADA, USDM: t.balances.USDM - totals.USDM },
       }));
+      const hash = fakeHash();
       setBatches((prev) =>
         prev.map((b) =>
           b.id === batchId
-            ? { ...b, status: "executed", txHash: fakeHash(), executedAt: new Date().toISOString() }
+            ? { ...b, status: "executed", txHash: hash, executedAt: new Date().toISOString() }
             : b,
         ),
       );
-      return;
+      return hash;
     }
     const { txHash } = await api.submit(batchId);
     setBatches((prev) =>
@@ -146,6 +147,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     );
     const refreshed = await api.getTreasury();
     setTreasury(refreshed);
+    return txHash;
   };
 
   return (

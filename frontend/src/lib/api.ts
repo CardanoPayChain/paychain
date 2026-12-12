@@ -15,7 +15,17 @@ async function http<T>(path: string, init?: RequestInit): Promise<T> {
     headers: { "Content-Type": "application/json" },
     ...init,
   });
-  if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+  if (!res.ok) {
+    const raw = await res.text();
+    let msg = raw;
+    try {
+      const parsed = JSON.parse(raw) as { error?: string };
+      if (parsed?.error) msg = parsed.error;
+    } catch {
+      // keep raw text
+    }
+    throw new Error(msg || `Request failed (${res.status})`);
+  }
   return res.json() as Promise<T>;
 }
 
