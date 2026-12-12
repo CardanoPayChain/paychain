@@ -2,6 +2,8 @@
 
 Non-custodial **M-of-N multisig treasury**, **batch payroll disbursement** (`ADA` + `USDM`), **bonus linear vesting**, and **CSV/PDF accounting reconciliation** for LATAM SMEs and cooperatives — built with [`cardano-init`](https://github.com/input-output-hk/cardano-init) and [`ContractsLibrary`](https://github.com/input-output-hk/contracts-library) for the **Cardano DevX Hackathon**.
 
+**🎬 Demo video:** https://www.youtube.com/watch?v=hEgCSn8nykE · **🌐 Live app:** https://cardano-paychain.pages.dev · **📄 Pitch:** [pitch/PayChain-pitch.pdf](pitch/PayChain-pitch.pdf)
+
 ## Architecture
 
 ```
