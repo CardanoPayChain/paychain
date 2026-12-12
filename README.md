@@ -90,8 +90,8 @@ To target a different network, edit `CARDANO_NETWORK` to `preview`, `preprod`, o
 
 ## Team
 
-- **Jorge Mauricio Oyola** (`MauriDev`) — On-chain Aiken validators, `ContractsLibrary` integration, MeshJS off-chain SDK, Cloudflare Worker
-- **Francisco Tejada** (`Francisco98-p`) — React/Vite frontend, CIP-30 wallet UX, CSV/PDF accounting reconciliation, pitch
+- **Jorge Mauricio Oyola** ([`@maurievm`](https://github.com/maurievm)) — On-chain Aiken validators, `ContractsLibrary` integration, MeshJS off-chain SDK, Cloudflare Worker
+- **Francisco Tejada** ([`@Francisco98-p`](https://github.com/Francisco98-p)) — React/Vite frontend, CIP-30 wallet UX, CSV/PDF accounting reconciliation, pitch
 
 ## Preprod Deployment
 
