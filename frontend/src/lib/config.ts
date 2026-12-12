@@ -1,7 +1,7 @@
 export const config = {
   network: import.meta.env.VITE_NETWORK ?? "preprod",
-  apiUrl: import.meta.env.VITE_API_URL ?? "http://localhost:8787",
-  dataMode: (import.meta.env.VITE_DATA_MODE ?? "mock") as "mock" | "live",
+  apiUrl: import.meta.env.VITE_API_URL ?? "https://paychain-worker.cardano-paychain.workers.dev",
+  dataMode: (import.meta.env.VITE_DATA_MODE ?? "live") as "mock" | "live",
   explorerUrl:
     import.meta.env.VITE_EXPLORER_URL ?? "https://preprod.cardanoscan.io/transaction/",
 };
