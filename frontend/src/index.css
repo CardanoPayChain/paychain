@@ -2,32 +2,36 @@
 @import "@meshsdk/react/styles.css" layer(base);
 
 @theme {
-  --color-brand: #4ade80;
-  --color-ink: #080d18;
-  --color-panel: #101829;
-  --color-line: #1e2942;
+  --color-brand: #3b82f6;
+  --color-cardano: #0033ad;
+  --color-cyan: #38bdf8;
+  --color-ink: #050b1a;
+  --color-panel: #0c152b;
+  --color-line: #1a294d;
 }
 
 body {
   @apply bg-ink text-slate-100 antialiased;
-  background-image: radial-gradient(ellipse 80% 40% at 50% -10%, rgba(74, 222, 128, 0.08), transparent);
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% -12%, rgba(59, 130, 246, 0.16), transparent),
+    radial-gradient(ellipse 50% 30% at 85% 0%, rgba(56, 189, 248, 0.08), transparent);
   font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
 }
 
 @utility card {
-  @apply rounded-2xl border border-line bg-panel/90 p-5 shadow-[0_1px_0_0_rgba(255,255,255,0.03)_inset,0_12px_32px_-16px_rgba(0,0,0,0.7)];
+  @apply rounded-2xl border border-line bg-panel/90 p-5 shadow-[0_1px_0_0_rgba(255,255,255,0.04)_inset,0_14px_34px_-16px_rgba(0,0,0,0.75)];
 }
 @utility btn {
-  @apply inline-flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40;
+  @apply inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40;
 }
 @utility btn-primary {
-  @apply btn bg-brand font-semibold text-ink shadow-sm shadow-brand/20 hover:brightness-110;
+  @apply btn bg-gradient-to-r from-[#2563eb] to-[#3b82f6] font-semibold text-white shadow-md shadow-blue-600/25 hover:brightness-110;
 }
 @utility btn-ghost {
-  @apply btn border border-line bg-ink/40 text-slate-200 hover:border-slate-600 hover:bg-line/70;
+  @apply btn border border-line bg-ink/50 text-slate-200 hover:border-blue-500/40 hover:bg-line/70;
 }
 @utility input {
-  @apply w-full rounded-lg border border-line bg-ink/90 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-brand focus:ring-1 focus:ring-brand/30;
+  @apply w-full rounded-xl border border-line bg-ink/90 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-brand focus:ring-1 focus:ring-brand/30;
 }
 @utility th {
   @apply px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400;
