@@ -38,7 +38,12 @@ export default function Employees() {
   return (
     <div className="grid gap-6 md:grid-cols-3">
       <div className="card md:col-span-2">
-        <h1 className="mb-4 text-xl font-semibold">Employees</h1>
+        <div className="mb-4">
+          <h1 className="text-2xl font-semibold tracking-tight">Employees &amp; Contractors</h1>
+          <p className="mt-1 text-sm text-slate-400">
+            Everyone on this roster can be paid together in ADA or USDM inside one atomic payroll batch.
+          </p>
+        </div>
         <table className="w-full">
           <thead>
             <tr><th className="th">Name</th><th className="th">Role</th><th className="th">Wallet</th><th className="th">Monthly salary</th></tr>

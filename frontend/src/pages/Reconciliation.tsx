@@ -10,8 +10,10 @@ export default function Reconciliation() {
     <div className="card space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-xl font-semibold">Reconciliation</h1>
-          <p className="text-sm text-slate-400">Every payment matched to its on-chain transaction. Export for your accountant.</p>
+          <h1 className="text-2xl font-semibold tracking-tight">Reconciliation &amp; Receipts</h1>
+          <p className="mt-1 text-sm text-slate-400">
+            Auditable ledger matching every payroll disbursement to its Cardano Preprod transaction hash. Export CSV for accounting or individual PDF payslips.
+          </p>
         </div>
         <button className="btn-primary" disabled={!executed.length} onClick={() => exportCsv(executed, employees)}>
           Export CSV

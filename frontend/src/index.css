@@ -3,34 +3,35 @@
 
 @theme {
   --color-brand: #4ade80;
-  --color-ink: #0b1220;
-  --color-panel: #111a2e;
-  --color-line: #1f2a44;
+  --color-ink: #080d18;
+  --color-panel: #101829;
+  --color-line: #1e2942;
 }
 
 body {
   @apply bg-ink text-slate-100 antialiased;
+  background-image: radial-gradient(ellipse 80% 40% at 50% -10%, rgba(74, 222, 128, 0.08), transparent);
   font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
 }
 
 @utility card {
-  @apply rounded-xl border border-line bg-panel p-5;
+  @apply rounded-2xl border border-line bg-panel/90 p-5 shadow-[0_1px_0_0_rgba(255,255,255,0.03)_inset,0_12px_32px_-16px_rgba(0,0,0,0.7)];
 }
 @utility btn {
-  @apply inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40;
+  @apply inline-flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40;
 }
 @utility btn-primary {
-  @apply btn bg-brand text-ink hover:brightness-110;
+  @apply btn bg-brand font-semibold text-ink shadow-sm shadow-brand/20 hover:brightness-110;
 }
 @utility btn-ghost {
-  @apply btn border border-line text-slate-200 hover:bg-line;
+  @apply btn border border-line bg-ink/40 text-slate-200 hover:border-slate-600 hover:bg-line/70;
 }
 @utility input {
-  @apply w-full rounded-lg border border-line bg-ink px-3 py-2 text-sm outline-none focus:border-brand;
+  @apply w-full rounded-lg border border-line bg-ink/90 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 outline-none transition focus:border-brand focus:ring-1 focus:ring-brand/30;
 }
 @utility th {
-  @apply px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate-400;
+  @apply px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400;
 }
 @utility td {
-  @apply border-t border-line px-3 py-2 text-sm;
+  @apply border-t border-line/80 px-3 py-3 text-sm;
 }

@@ -46,44 +46,51 @@ export default function Approvals() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold">Approvals</h1>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Multisig Approvals</h1>
+          <p className="mt-1 text-sm text-slate-400">
+            Connect each board member&apos;s CIP-30 wallet and sign the exact transaction CBOR. Once {treasury.threshold} of {treasury.signers.length} signatures are verified, submit the batch to Cardano Preprod.
+          </p>
+        </div>
         {config.dataMode === "live" && (
-          <span className="text-xs text-slate-400">
-            {connected ? `Connected wallet: ${walletName}` : "No wallet connected"}
+          <span className="rounded-lg border border-line bg-panel px-3 py-1.5 text-xs text-slate-300">
+            {connected ? `Active wallet: ${walletName}` : "No wallet connected"}
           </span>
         )}
       </div>
 
       {config.dataMode === "live" && !connected && (
-        <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
           Connect a CIP-30 Preprod board wallet in the top bar before signing a payout batch.
         </div>
       )}
 
       {actionError && (
-        <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+        <div className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
           {actionError}
         </div>
       )}
 
       {lastTxHash && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
           <span>Transaction submitted to Preprod!</span>
           <a
             href={`${config.explorerUrl}${lastTxHash}`}
             target="_blank"
             rel="noreferrer"
-            className="font-medium underline"
+            className="font-semibold underline"
           >
-            View tx ↗
+            View tx on Cardanoscan ↗
           </a>
         </div>
       )}
 
       {!open.length ? (
-        <div className="card text-slate-400">No batches waiting for approval.</div>
+        <div className="card text-center text-sm text-slate-400">
+          No batches waiting for approval. Propose a new batch from <b>New payroll</b> to collect signatures.
+        </div>
       ) : (
         open.map((b) => {
           const t = batchTotals(b);
