@@ -20,16 +20,30 @@ paychain/
 ## ContractsLibrary Integration
 
 - **Linear Bonus Vesting (`linear_vesting.ak`)**: Directly integrates `input-output-hk/contracts-library-aiken` (`v0.2.0`, formally verified in Lean 4) on-chain and `@contracts-library/meshjs` (`v0.2.0`) off-chain (`lockParts`, `claimParts`, `cancelParts`), matching the canonical `ContractsLibrary` script hash `22de5b9b3db7c2e9f7cef943d5c8a6e667193114328c9676276a8bb1`.
-- **Parameterized M-of-N Multisig Treasury (`treasury.ak`)**: Validates `threshold` distinct board signers via `contracts_library/authorization.is_authorized`, records `Payout { batch_id }` on-chain for audit reconciliation, and implements `withdraw` (`withdraw-0` pluggable `Script` authorizer) so the 2-of-3 multisig treasury itself serves as `VestingDatum.locker = Script(treasury_hash)` on vested employee bonuses.
+- **Parameterized M-of-N Multisig Treasury (`treasury.ak`)**: Validates `threshold` distinct board signers via `contracts_library/smart_wallet/checks.members_signed` (`on-chain/lib/paychain/multisig.ak`), records `Payout { batch_id }` on-chain for audit reconciliation, and implements `withdraw` (`withdraw-0` pluggable `Script` authorizer) so the 2-of-3 multisig treasury itself serves as `VestingDatum.locker = Script(treasury_hash)` on vested employee bonuses.
 
-## Quick Start
+## Quick Start (Zero-Config for Judges)
+
+`just frontend` works out of the box against the live Preprod Worker (`https://paychain-worker.cardano-paychain.workers.dev`) with **no `.env` keys required** (the Demeter provider key stays server-side in Cloudflare Worker secrets).
 
 ```bash
 just build      # Compile Aiken blueprint, MeshJS off-chain SDK, and Cloudflare Worker types
 just test       # Run Aiken unit tests, off-chain unit tests, Worker API tests, and Yaci devnet e2e
-just worker     # Start Cloudflare Worker API on http://localhost:8787
+just worker     # Optional: start local Cloudflare Worker API on http://localhost:8787
 just frontend   # Start Vite web app on http://localhost:5173
 ```
+
+## Judge Verification Map
+
+| Hackathon Requirement | Where in Repo |
+| :--- | :--- |
+| Protocol specification | [`spec/paychain.md`](spec/paychain.md) |
+| Custom Plutus V3 validator + `ContractsLibrary` | [`on-chain/validators/treasury.ak`](on-chain/validators/treasury.ak), [`on-chain/validators/linear_vesting.ak`](on-chain/validators/linear_vesting.ak), [`on-chain/lib/paychain/multisig.ak`](on-chain/lib/paychain/multisig.ak) |
+| On-chain Aiken unit tests (`8/8`) | [`on-chain/validators/treasury.test.ak`](on-chain/validators/treasury.test.ak) |
+| Off-chain MeshJS SDK & pure-JS Ed25519 witness merge | [`off-chain/src/contract.ts`](off-chain/src/contract.ts), [`off-chain/src/contract.test.ts`](off-chain/src/contract.test.ts) |
+| Non-custodial Cloudflare Worker API & tests (`2/2`) | [`worker/src/index.ts`](worker/src/index.ts), [`worker/src/index.test.ts`](worker/src/index.test.ts) |
+| Local devnet e2e (`Yaci DevKit`) | [`devnet/`](devnet/) (`just test-integration`) |
+| Frontend UI & CSV/PDF accounting | [`frontend/src/`](frontend/src/) (`just frontend`) |
 
 ## Components
 
@@ -82,12 +96,13 @@ To target a different network, edit `CARDANO_NETWORK` to `preview`, `preprod`, o
 ## Preprod Deployment
 
 - **Live Frontend**: https://cardano-paychain.pages.dev
-- **Live Worker API**: https://paychain-worker.cardano-paychain.workers.dev
+- **Live Worker API**: https://paychain-worker.cardano-paychain.workers.dev (`/health`, `/treasury`, `/employees`, `/batches`)
 - **Multisig Treasury (`treasury.ak`, 2-of-3)**:
-  - Address: `addr_test1wqm2qxjhvqndlrqgt0uer5e7zet8d27wp73nfd757hxsrjg0gtvkd`
-  - Sample Executed Payroll Tx: `708114f7641edf791effcb88793844859c6fb836429401fdca0483c4ca05e141`
+  - Address: [`addr_test1wqm2qxjhvqndlrqgt0uer5e7zet8d27wp73nfd757hxsrjg0gtvkd`](https://preprod.cardanoscan.io/address/addr_test1wqm2qxjhvqndlrqgt0uer5e7zet8d27wp73nfd757hxsrjg0gtvkd)
+  - Script Hash: `36a01a576026df8c085bf991d33e165676abce0fa334b7d4f5cd01c9`
+  - Sample Executed 2-of-3 Payroll Tx: [`708114f7641edf791effcb88793844859c6fb836429401fdca0483c4ca05e141`](https://preprod.cardanoscan.io/transaction/708114f7641edf791effcb88793844859c6fb836429401fdca0483c4ca05e141)
 - **Linear Bonus Vesting (`linear_vesting.ak` — `ContractsLibrary`)**:
-  - Address: `addr_test1wq3dukum8kmu960hemu584wg5mnxwxf3zsege9nkya4ghvg0mmkaq`
+  - Address: [`addr_test1wq3dukum8kmu960hemu584wg5mnxwxf3zsege9nkya4ghvg0mmkaq`](https://preprod.cardanoscan.io/address/addr_test1wq3dukum8kmu960hemu584wg5mnxwxf3zsege9nkya4ghvg0mmkaq)
   - Script Hash: `22de5b9b3db7c2e9f7cef943d5c8a6e667193114328c9676276a8bb1`
 - **Test `USDM` Native Token**:
   - Policy ID: `c0c6da9a1f5cf142eadc3dddba7d8ef8e40ff10756d77379c863a7d1`
